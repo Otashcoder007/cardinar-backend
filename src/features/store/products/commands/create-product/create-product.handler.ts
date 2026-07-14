@@ -1,14 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-
 import { InjectRepository } from '@nestjs/typeorm';
-
 import { Repository } from 'typeorm';
-
 import { ProductEntity } from '../../entities/product.entity';
-
 import { ImageEntity } from '../../entities/image.entity';
-
 import { CreateProductCommand } from './create-product.command';
+import { ProductColorEntity } from '@/features/store/product-colors/entities/product-color.entity';
+import { ColorEntity } from '@/features/store/colors/entities/color.entity';
 
 @CommandHandler(CreateProductCommand)
 export class CreateProductHandler implements ICommandHandler<CreateProductCommand> {
@@ -18,6 +15,12 @@ export class CreateProductHandler implements ICommandHandler<CreateProductComman
 
     @InjectRepository(ImageEntity)
     private readonly imageRepository: Repository<ImageEntity>,
+
+    @InjectRepository(ProductColorEntity)
+    private readonly productColorRepository: Repository<ProductColorEntity>,
+
+    @InjectRepository(ColorEntity)
+    private readonly colorRepository: Repository<ColorEntity>,
   ) {}
 
   async execute(command: CreateProductCommand) {
@@ -34,6 +37,17 @@ export class CreateProductHandler implements ICommandHandler<CreateProductComman
     });
 
     const savedProduct = await this.productRepository.save(product);
+
+    for (const colorId of command.dto.colorIds) {
+      const productColor = this.productColorRepository.create({
+        product,
+        color: {
+          id: colorId,
+        },
+      });
+
+      await this.productColorRepository.save(productColor);
+    }
 
     if (files?.length) {
       const images = files.map((file, index) =>

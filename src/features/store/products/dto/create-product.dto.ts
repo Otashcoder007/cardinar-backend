@@ -1,4 +1,4 @@
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString, IsArray } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -28,4 +28,11 @@ export class CreateProductDto {
   @Type(() => Number)
   @IsNumber()
   categoryId: number;
+
+  @ApiProperty({
+    type: [Number],
+  })
+  @IsArray()
+  @Type(() => Number)
+  colorIds: number[];
 }

@@ -12,13 +12,17 @@ export class GetProductsHandler implements IQueryHandler<GetProductsQuery> {
   ) {}
 
   async execute(query: GetProductsQuery) {
-    const { page = 1, limit = 10, search, categoryId, premium } = query.query;
+    const { page = 1, limit = 10, search, categoryId, premium, colorId } = query.query;
 
     const queryBuilder = this.productRepository.createQueryBuilder('product');
 
     queryBuilder.leftJoinAndSelect('product.images', 'images');
 
     queryBuilder.leftJoinAndSelect('product.category', 'category');
+
+    queryBuilder.leftJoinAndSelect('product.productColors', 'productColors');
+
+    queryBuilder.leftJoinAndSelect('productColors.color', 'color');
 
     if (search) {
       queryBuilder.andWhere('LOWER(product.title) LIKE LOWER(:search)', {
@@ -29,6 +33,12 @@ export class GetProductsHandler implements IQueryHandler<GetProductsQuery> {
     if (categoryId) {
       queryBuilder.andWhere('category.id = :categoryId', {
         categoryId,
+      });
+    }
+
+    if (colorId) {
+      queryBuilder.andWhere('color.id = :colorId', {
+        colorId,
       });
     }
 

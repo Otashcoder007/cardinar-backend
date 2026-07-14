@@ -26,6 +26,12 @@ export class PaginationDto {
   @IsNumber()
   categoryId?: number;
 
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  colorId?: number;
+
   @ApiProperty()
   @IsOptional()
   @IsString()
